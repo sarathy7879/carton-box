@@ -506,18 +506,24 @@ async def get_production_order_pdf(order_id: str, current_user: User = Depends(g
         headers={"Content-Disposition": f"attachment; filename=production_order_{order['order_no']}.pdf"}
     )
 
+class RateCalculationRequest(BaseModel):
+    dimensions: Dict[str, float]
+    order_type: str
+    gsm_values: List[int]
+    print_type: str = "none"
+    addons: List[str] = []
+    wastage_percent: float = 0
+
 # Calculate rate endpoint
 @api_router.post("/calculate-rate")
 async def calculate_rate(
-    dimensions: Dict[str, float],
-    order_type: str,
-    gsm_values: List[int],
-    print_type: str = "none",
-    addons: List[str] = [],
-    wastage_percent: float = 0,
+    request: RateCalculationRequest,
     current_user: User = Depends(get_current_user)
 ):
-    rate = calculate_auto_rate(dimensions, order_type, gsm_values, print_type, addons, wastage_percent)
+    rate = calculate_auto_rate(
+        request.dimensions, request.order_type, request.gsm_values,
+        request.print_type, request.addons, request.wastage_percent
+    )
     return {"rate": rate}
 
 # Include the router in the main app
