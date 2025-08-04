@@ -173,6 +173,7 @@ class CartonManufacturingAPITester:
         if not self.token:
             return self.log_test("Rate Calculation", False, "- No token available")
         
+        # The endpoint expects individual parameters, not nested JSON
         test_data = {
             "dimensions": {"length": 10.0, "breadth": 8.0, "height": 6.0},
             "order_type": "box",
